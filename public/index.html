@@ -1,129 +1,422 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADIES AI</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #101827;
-            color: white;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        header {
-            padding: 18px;
-            background: #17243a;
-            border-bottom: 1px solid #334155;
-            font-size: 22px;
-            font-weight: bold;
-        }
-        header span { color: #60a5fa; }
-        #chat {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-        }
-        .message {
-            padding: 12px 15px;
-            margin: 10px 0;
-            border-radius: 14px;
-            max-width: 85%;
-            line-height: 1.5;
-            white-space: pre-wrap;
-        }
-        .bot {
-            background: #26364e;
-            margin-right: auto;
-        }
-        .user {
-            background: #2563eb;
-            margin-left: auto;
-        }
-        footer {
-            display: flex;
-            gap: 8px;
-            padding: 12px;
-            background: #17243a;
-        }
-        input {
-            flex: 1;
-            min-width: 0;
-            padding: 14px;
-            border: 0;
-            border-radius: 10px;
-            background: #26364e;
-            color: white;
-            font-size: 16px;
-        }
-        button {
-            border: 0;
-            border-radius: 10px;
-            background: #2563eb;
-            color: white;
-            padding: 0 18px;
-            font-size: 16px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADIES AI</title>
+<style>
+:root {
+  --bg:#0b1020;
+  --panel:#111a2e;
+  --panel2:#172238;
+  --text:#edf3ff;
+  --muted:#91a0ba;
+  --accent:#648cff;
+  --border:#263550;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  height:100vh;
+  overflow:hidden;
+}
+button,select,textarea { font:inherit; }
+button { cursor:pointer; }
+.app { display:flex;height:100vh; }
+.sidebar {
+  width:245px;
+  background:#0e1729;
+  border-right:1px solid var(--border);
+  padding:20px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.logo { font-size:22px;font-weight:bold;letter-spacing:1px;padding:8px; }
+.logo span { color:var(--accent); }
+.newchat,.menu button {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:var(--text);
+  background:var(--panel);
+  text-align:left;
+}
+.menu { display:grid;gap:8px; }
+.menu button.active,.menu button:hover,.newchat:hover {
+  background:#203456;
+  border-color:var(--accent);
+}
+.side-label {
+  color:var(--muted);
+  font-size:12px;
+  margin:5px 8px;
+  text-transform:uppercase;
+}
+.history { overflow:auto;flex:1; }
+.history button {
+  width:100%;
+  padding:10px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--muted);
+  text-align:left;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.history button:hover { background:var(--panel2);color:white; }
+.main { flex:1;display:flex;flex-direction:column;min-width:0; }
+.topbar {
+  height:65px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 22px;
+}
+.topbar strong { font-size:16px; }
+.status { color:#6ee7a8;font-size:12px; }
+.content {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  max-width:950px;
+  margin:auto;
+  min-height:0;
+  padding:22px;
+}
+.welcome { text-align:center;margin:auto auto 20px; }
+.welcome h1 { font-size:30px;margin-bottom:8px; }
+.welcome p { color:var(--muted); }
+.messages { flex:1;overflow:auto;display:flex;flex-direction:column;gap:16px; }
+.message {
+  max-width:85%;
+  padding:14px 16px;
+  border-radius:14px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.user { align-self:flex-end;background:#244477; }
+.ai { align-self:flex-start;background:var(--panel2);border:1px solid var(--border); }
+.message-label { font-size:11px;color:#a9bbdc;margin-bottom:6px; }
+.message pre {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#080e19;
+  padding:12px;
+  border-radius:9px;
+  overflow:auto;
+}
+.message code { color:#9ec5ff; }
+.copy {
+  border:1px solid var(--border);
+  background:#202d44;
+  color:white;
+  border-radius:7px;
+  padding:6px 10px;
+  margin-top:8px;
+}
+.composer {
+  border:1px solid var(--border);
+  background:var(--panel);
+  border-radius:15px;
+  padding:12px;
+  margin-top:18px;
+}
+.tools { display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap; }
+.tools select {
+  background:var(--panel2);
+  color:white;
+  border:1px solid var(--border);
+  padding:8px;
+  border-radius:8px;
+}
+textarea {
+  width:100%;
+  resize:vertical;
+  min-height:65px;
+  max-height:180px;
+  color:white;
+  background:transparent;
+  border:0;
+  outline:0;
+}
+.sendrow { display:flex;justify-content:space-between;align-items:center; }
+.hint { color:var(--muted);font-size:11px; }
+.send {
+  background:var(--accent);
+  border:0;
+  border-radius:9px;
+  color:white;
+  padding:10px 20px;
+  font-weight:bold;
+}
+.send:disabled { opacity:.5; }
+.mobile-menu { display:none; }
+@media(max-width:700px) {
+  .sidebar {
+    position:fixed;z-index:5;top:0;bottom:0;left:-260px;
+    transition:left .2s;
+  }
+  .sidebar.open { left:0; }
+  .mobile-menu { display:block;background:transparent;border:0;color:white;font-size:22px; }
+  .topbar { padding:0 14px; }
+  .content { padding:14px; }
+  .welcome h1 { font-size:24px; }
+  .message { max-width:94%; }
+}
+</style>
 </head>
 <body>
-    <header>✦ ADIES <span>AI</span></header>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">ADIES <span>AI</span></div>
+    <button class="newchat" onclick="newChat()">＋ New Chat</button>
 
-    <main id="chat">
-        <div class="message bot">
-            Halo! Saya ADIES AI 👋
-            Ada yang bisa saya bantu?
+    <div class="side-label">Dashboard</div>
+    <div class="menu">
+      <button id="chatMenu" class="active" onclick="setMode('chat')">◈ AI Chat</button>
+      <button id="codeMenu" onclick="setMode('code')">⌘ Coding Assistant</button>
+    </div>
+
+    <div class="side-label">Riwayat percakapan</div>
+    <div class="history" id="history"></div>
+    <div class="side-label">ADIES AI · Gemini</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+        <strong id="pageTitle">AI Chat</strong>
+      </div>
+      <span class="status">● Online</span>
+    </header>
+
+    <section class="content">
+      <div class="welcome" id="welcome">
+        <h1>Halo, selamat datang!</h1>
+        <p>Apa yang ingin kamu lakukan hari ini?</p>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="composer">
+        <div class="tools">
+          <select id="language" aria-label="Bahasa pemrograman">
+            <option>Python</option>
+            <option>JavaScript</option>
+            <option>HTML</option>
+            <option>CSS</option>
+            <option>PHP</option>
+            <option>Java</option>
+            <option>C++</option>
+            <option>SQL</option>
+          </select>
+          <select id="task" aria-label="Jenis bantuan">
+            <option value="buat">Buat kode</option>
+            <option value="edit">Edit kode</option>
+            <option value="perbaiki">Perbaiki kode</option>
+            <option value="jelaskan">Jelaskan kode</option>
+          </select>
         </div>
-    </main>
+        <textarea id="prompt" placeholder="Tulis pesan untuk ADIES AI..."></textarea>
+        <div class="sendrow">
+          <span class="hint" id="hint">ADIES AI siap membantu.</span>
+          <button class="send" id="send" onclick="sendMessage()">Kirim ➤</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
 
-    <footer>
-        <input id="message" placeholder="Tulis pesan..." />
-        <button onclick="sendMessage()">Kirim</button>
-    </footer>
+<script>
+let mode = "chat";
+let chats = [];
+let currentChat = null;
+let busy = false;
 
-    <script>
-        async function sendMessage() {
-            const input = document.getElementById("message");
-            const chat = document.getElementById("chat");
-            const message = input.value.trim();
+const messages = document.getElementById("messages");
+const promptBox = document.getElementById("prompt");
+const sendButton = document.getElementById("send");
 
-            if (!message) return;
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
 
-            const userBubble = document.createElement("div");
-            userBubble.className = "message user";
-            userBubble.textContent = message;
-            chat.appendChild(userBubble);
-            input.value = "";
-            chat.scrollTop = chat.scrollHeight;
+function setMode(next) {
+  mode = next;
+  document.getElementById("chatMenu").classList.toggle("active",mode==="chat");
+  document.getElementById("codeMenu").classList.toggle("active",mode==="code");
+  document.getElementById("pageTitle").textContent =
+    mode==="chat" ? "AI Chat" : "Coding Assistant";
+  document.getElementById("welcome").querySelector("h1").textContent =
+    mode==="chat" ? "Halo, selamat datang!" : "ADIES AI Coding Assistant";
+  document.getElementById("welcome").querySelector("p").textContent =
+    mode==="chat" ? "Apa yang ingin kamu lakukan hari ini?" :
+    "Buat, edit, perbaiki, dan pahami kode program.";
+  promptBox.placeholder = mode==="chat" ?
+    "Tulis pesan untuk ADIES AI..." :
+    "Jelaskan program yang ingin kamu buat...";
+  document.getElementById("task").style.display =
+    mode==="code" ? "block" : "none";
+  document.getElementById("language").style.display =
+    mode==="code" ? "block" : "none";
+  document.getElementById("sidebar").classList.remove("open");
+}
 
-            const botBubble = document.createElement("div");
-            botBubble.className = "message bot";
-            botBubble.textContent = "ADIES sedang berpikir...";
-            chat.appendChild(botBubble);
+function newChat() {
+  currentChat = null;
+  messages.innerHTML = "";
+  document.getElementById("welcome").style.display = "block";
+  promptBox.value = "";
+  document.getElementById("sidebar").classList.remove("open");
+}
 
-            try {
-                const response = await fetch("/api/chat", {
-                    method: "POST",
-                    headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({message})
-                });
+function addMessage(role,text) {
+  const box = document.createElement("div");
+  box.className = "message " + role;
 
-                const data = await response.json();
-                botBubble.textContent = data.reply || data.error || "Tidak ada jawaban.";
-            } catch (error) {
-                botBubble.textContent = "Koneksi gagal. Periksa server.";
-            }
+  const label = document.createElement("div");
+  label.className = "message-label";
+  label.textContent = role==="user" ? "Kamu" : "ADIES AI";
+  box.appendChild(label);
 
-            chat.scrollTop = chat.scrollHeight;
-        }
+  const content = document.createElement("div");
+  content.textContent = text;
+  box.appendChild(content);
 
-        document.getElementById("message").addEventListener("keydown", e => {
-            if (e.key === "Enter") sendMessage();
-        });
-    </script>
+  if (role==="ai") {
+    const copy = document.createElement("button");
+    copy.className = "copy";
+    copy.textContent = "Salin jawaban";
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = "Tersalin!";
+      } catch {
+        copy.textContent = "Tidak dapat menyalin";
+      }
+    };
+    box.appendChild(copy);
+
+    const download = document.createElement("button");
+    download.className = "copy";
+    download.textContent = "Unduh teks";
+    download.onclick = () => {
+      const file = new Blob([text],{type:"text/plain"});
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "adies-ai-code.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+    box.appendChild(download);
+  }
+
+  messages.appendChild(box);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function updateHistory() {
+  const history = document.getElementById("history");
+  history.innerHTML = "";
+  chats.forEach(chat => {
+    const button = document.createElement("button");
+    button.textContent = chat.title;
+    button.onclick = () => {
+      currentChat = chat;
+      messages.innerHTML = "";
+      chat.items.forEach(item => addMessage(item.role,item.text));
+      document.getElementById("welcome").style.display =
+        chat.items.length ? "none" : "block";
+      document.getElementById("sidebar").classList.remove("open");
+    };
+    history.appendChild(button);
+  });
+}
+
+async function sendMessage() {
+  const message = promptBox.value.trim();
+  if (!message || busy) return;
+
+  if (!currentChat) {
+    currentChat = {title:message.slice(0,35),items:[]};
+    chats.unshift(currentChat);
+  }
+
+  busy = true;
+  sendButton.disabled = true;
+  document.getElementById("welcome").style.display = "none";
+
+  let finalMessage = message;
+
+  if (mode==="code") {
+    const language = document.getElementById("language").value;
+    const task = document.getElementById("task").value;
+    finalMessage =
+      "Bertindaklah sebagai asisten pemrograman. " +
+      "Tugas: " + task + ". Bahasa: " + language +
+      ". Buat atau bantu kode sesuai permintaan. " +
+      "Jangan menjalankan kode. Berikan kode dalam code block dan jelaskan seperlunya.\n\n" +
+      message;
+  }
+
+  addMessage("user",message);
+  currentChat.items.push({role:"user",text:message});
+  promptBox.value = "";
+
+  const loading = document.createElement("div");
+  loading.className = "message ai";
+  loading.textContent = "ADIES AI sedang berpikir...";
+  messages.appendChild(loading);
+  messages.scrollTop = messages.scrollHeight;
+
+  try {
+    const response = await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:finalMessage})
+    });
+
+    const data = await response.json();
+    loading.remove();
+
+    const answer = data.reply || "Maaf, tidak ada jawaban.";
+    addMessage("ai",answer);
+    currentChat.items.push({role:"ai",text:answer});
+    updateHistory();
+
+  } catch(error) {
+    loading.remove();
+    addMessage("ai","Tidak dapat terhubung ke server. Silakan coba lagi.");
+  }
+
+  busy = false;
+  sendButton.disabled = false;
+  promptBox.focus();
+}
+
+promptBox.addEventListener("keydown",event => {
+  if (event.key==="Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+setMode("chat");
+</script>
 </body>
 </html>
+
+    
