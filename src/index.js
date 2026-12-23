@@ -1,3 +1,4 @@
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -5,37 +6,77 @@ export default {
     if (url.pathname === "/api/chat" && request.method === "POST") {
       try {
         const body = await request.json();
+        const message = body.message;
 
-        const response = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": env.GEMINI_API_KEY
-            },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{ text: body.message }]
-              }]
-            })
+        if (!message || typeof message !== "string") {
+          return Response.json(
+            { reply: "Silakan masukkan pesan terlebih dahulu." },
+            { status: 400 }
+          );
+        }
+
+        let response;
+
+        // Mencoba maksimal 4 kali jika server Gemini sibuk
+        for (let attempt = 0; attempt < 4; attempt++) {
+          response = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": env.GEMINI_API_KEY
+              },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{ text: message }]
+                }]
+              })
+            }
+          );
+
+          if (
+            response.status !== 503 &&
+            response.status !== 502 &&
+            response.status !== 504
+          ) {
+            break;
           }
-        );
+
+          if (attempt < 3) {
+            await new Promise(resolve =>
+              setTimeout(resolve, 1000 * (2 ** attempt))
+            );
+          }
+        }
 
         const data = await response.json();
 
+        if (!response.ok) {
+          return Response.json({
+            reply: response.status === 503 ||
+                   response.status === 502 ||
+                   response.status === 504
+              ? "Gemini sedang sibuk. Silakan coba beberapa saat lagi."
+              : "Terjadi masalah saat menghubungi layanan AI. Silakan coba lagi."
+          }, { status: 200 });
+        }
+
         return Response.json({
-          reply: data.candidates?.[0]?.content?.parts?.[0]?.text
-            || data.error?.message
-            || "Maaf, ADIES AI belum bisa menjawab."
+          reply:
+            data.candidates?.[0]?.content?.parts?.[0]?.text ||
+            "Maaf, ADIES AI belum bisa menjawab."
         });
+
       } catch (error) {
-        return Response.json({ reply: "Terjadi kesalahan pada server." }, {
-          status: 500
-        });
+        return Response.json({
+          reply: "Terjadi kesalahan koneksi. Silakan coba lagi."
+        }, { status: 500 });
       }
     }
 
     return env.ASSETS.fetch(request);
   }
 };
+
+
