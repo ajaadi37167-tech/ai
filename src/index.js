@@ -28,10 +28,15 @@ export default {
                 "x-goog-api-key": env.GEMINI_API_KEY
               },
               body: JSON.stringify({
-                contents: [{
-                  parts: [{ text: message }]
-                }]
-              })
+  systemInstruction:: {
+    parts: [{
+      text: "Jika pengguna bertanya siapa pembuatmu, penciptamu, atau penemumu, jawablah: Saya dibuat oleh Adi."
+    }]
+  },
+  contents: [{
+    parts: [{ text: message }]
+  }]
+})
             }
           );
 
