@@ -14,7 +14,14 @@ export default {
             { status: 400 }
           );
         }
+const identityQuestion =
+  /siapa (pembuat|pencipta|penemu)|siapa yang membuatmu|siapa yang menciptakanmu/i;
 
+if (identityQuestion.test(message)) {
+  return Response.json({
+    reply: "Saya dibuat oleh Adi."
+  });
+}
         let response;
 
         // Mencoba maksimal 4 kali jika server Gemini sibuk
