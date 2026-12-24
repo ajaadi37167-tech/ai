@@ -28,7 +28,7 @@ export default {
                 "x-goog-api-key": env.GEMINI_API_KEY
               },
               body: JSON.stringify({
-  systemInstruction:: {
+  system_instruction: {
     parts: [{
       text: "Jika pengguna bertanya siapa pembuatmu, penciptamu, atau penemumu, jawablah: Saya dibuat oleh Adi."
     }]
